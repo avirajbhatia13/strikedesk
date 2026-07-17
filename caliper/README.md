@@ -4,6 +4,14 @@ A single, self-contained HTML file. Open [`caliper.html`](caliper.html) in any
 browser — no server, no build, no dependencies. Your data never leaves the
 browser (nothing is uploaded; everything runs in client-side JavaScript).
 
+**Nothing to source to try it:** three real datasets (Reliance, HDFC Bank,
+Nifty 50 — daily, Jan 2020 → Jul 2026) are bundled in as one-click buttons, so
+anyone can open the file and see a full analysis immediately. To profile your
+own ticker there's a built-in guide for pulling free daily OHLC from
+Investing.com. Every metric has a hover tooltip (what it is · what it means ·
+what it says for option selling), and each section ends with a plain-English
+read-through of what the numbers imply for a premium seller.
+
 ## What it does
 
 Drop in daily OHLC (CSV or TSV, as much history as you have) and Caliper
