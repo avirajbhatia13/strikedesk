@@ -11,6 +11,7 @@ CREATE TABLE instruments (
     instrument_type   TEXT NOT NULL,            -- EQ | CE | PE | INDEX
     strike            NUMERIC(10,2),            -- NULL for equity/index rows
     expiry            DATE,                     -- NULL for equity/index rows
+    lot_size          INT NOT NULL DEFAULT 1,   -- contract lot size (1 for EQ/INDEX)
     CONSTRAINT chk_instrument_type CHECK (instrument_type IN ('EQ','CE','PE','INDEX'))
 );
 
@@ -44,6 +45,9 @@ CREATE TABLE option_chain_snapshots (
     id             BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     snapshot_time  TIMESTAMPTZ NOT NULL,
     underlying     TEXT NOT NULL,
+    spot_price     NUMERIC(12,2) NOT NULL,      -- underlying LTP at snapshot time;
+                                                -- makes each snapshot self-contained
+                                                -- (ATM detection, distance-from-spot)
     expiry         DATE NOT NULL,
     strike         NUMERIC(10,2) NOT NULL,
     option_type    TEXT NOT NULL CHECK (option_type IN ('CE','PE')),

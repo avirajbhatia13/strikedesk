@@ -10,7 +10,7 @@ from datetime import date, datetime, timezone
 
 from app.db import get_conn
 from ingestion.common import OPTION_UNDERLYINGS, api_call, get_kite, sync_instruments
-from ingestion.iv import implied_vol
+from quant.iv import implied_vol
 
 QUOTE_BATCH_SIZE = 400  # kite.quote() accepts up to 500 instruments per call
 
@@ -54,7 +54,7 @@ def snapshot_underlying(conn, kite, underlying: str, snapshot_time: datetime) ->
         last_price = quote["last_price"]
         iv = implied_vol(last_price, spot, float(strike), t_years, option_type)
         rows.append((
-            snapshot_time, underlying, expiry, strike, option_type,
+            snapshot_time, underlying, spot, expiry, strike, option_type,
             last_price, iv, quote.get("oi"), quote.get("volume"),
         ))
 
@@ -62,9 +62,9 @@ def snapshot_underlying(conn, kite, underlying: str, snapshot_time: datetime) ->
         cur.executemany(
             """
             INSERT INTO option_chain_snapshots
-                (snapshot_time, underlying, expiry, strike, option_type,
+                (snapshot_time, underlying, spot_price, expiry, strike, option_type,
                  last_price, iv, oi, volume)
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             ON CONFLICT ON CONSTRAINT uq_chain_snapshot DO NOTHING
             """,
             rows,

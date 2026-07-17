@@ -54,9 +54,9 @@ def sync_instruments(conn, kite: KiteConnect) -> int:
     for inst in api_call(kite.instruments, "NSE"):
         symbol = inst["tradingsymbol"]
         if symbol in EQUITY_SYMBOLS and inst["segment"] == "NSE":
-            rows.append((inst["instrument_token"], symbol, symbol, "EQ", None, None))
+            rows.append((inst["instrument_token"], symbol, symbol, "EQ", None, None, 1))
         elif symbol in INDEX_SYMBOLS and inst["segment"] == "INDICES":
-            rows.append((inst["instrument_token"], symbol, symbol, "INDEX", None, None))
+            rows.append((inst["instrument_token"], symbol, symbol, "INDEX", None, None, 1))
 
     for inst in api_call(kite.instruments, "NFO"):
         if inst["name"] in OPTION_UNDERLYINGS and inst["instrument_type"] in ("CE", "PE"):
@@ -67,20 +67,23 @@ def sync_instruments(conn, kite: KiteConnect) -> int:
                 inst["instrument_type"],
                 inst["strike"],
                 inst["expiry"],
+                inst["lot_size"],
             ))
 
     with conn.cursor() as cur:
         cur.executemany(
             """
             INSERT INTO instruments
-                (instrument_token, tradingsymbol, underlying, instrument_type, strike, expiry)
-            VALUES (%s, %s, %s, %s, %s, %s)
+                (instrument_token, tradingsymbol, underlying, instrument_type,
+                 strike, expiry, lot_size)
+            VALUES (%s, %s, %s, %s, %s, %s, %s)
             ON CONFLICT (instrument_token) DO UPDATE SET
                 tradingsymbol   = EXCLUDED.tradingsymbol,
                 underlying      = EXCLUDED.underlying,
                 instrument_type = EXCLUDED.instrument_type,
                 strike          = EXCLUDED.strike,
-                expiry          = EXCLUDED.expiry
+                expiry          = EXCLUDED.expiry,
+                lot_size        = EXCLUDED.lot_size
             """,
             rows,
         )
