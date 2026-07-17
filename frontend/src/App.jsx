@@ -1,18 +1,16 @@
 import { useState } from "react";
-import Caliper from "./pages/Caliper.jsx";
 import StrikeSelector from "./pages/StrikeSelector.jsx";
 import Backtester from "./pages/Backtester.jsx";
 import DataStatus from "./pages/DataStatus.jsx";
 
 const PAGES = [
-  { id: "caliper", label: "Caliper", component: Caliper },
   { id: "strikes", label: "Strike Selector", component: StrikeSelector },
   { id: "backtest", label: "Backtester", component: Backtester },
   { id: "data", label: "Data Pipeline", component: DataStatus },
 ];
 
 export default function App() {
-  const [pageId, setPageId] = useState("caliper");
+  const [pageId, setPageId] = useState("strikes");
   const Page = PAGES.find((p) => p.id === pageId).component;
 
   return (
