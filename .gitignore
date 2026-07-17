@@ -17,3 +17,6 @@ dist/
 
 # Local tooling
 .claude/
+
+# Generated sample data (not real market data)
+frontend/public/sample.csv

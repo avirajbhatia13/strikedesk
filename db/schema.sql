@@ -99,3 +99,12 @@ CREATE TABLE backtest_trades (
 );
 
 CREATE INDEX idx_trades_run ON backtest_trades (run_id);
+
+-- Lock down Supabase's auto-generated REST API: RLS with no policies denies
+-- everything to the anon/authenticated roles. Our backend is unaffected — it
+-- connects directly as the table owner (postgres), which bypasses RLS.
+ALTER TABLE instruments            ENABLE ROW LEVEL SECURITY;
+ALTER TABLE ohlc_daily             ENABLE ROW LEVEL SECURITY;
+ALTER TABLE option_chain_snapshots ENABLE ROW LEVEL SECURITY;
+ALTER TABLE backtest_runs          ENABLE ROW LEVEL SECURITY;
+ALTER TABLE backtest_trades        ENABLE ROW LEVEL SECURITY;
