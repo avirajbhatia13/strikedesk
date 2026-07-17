@@ -7,7 +7,10 @@ this app — it's a batch layer that must work even when the API is down.
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.routers import market
+
 app = FastAPI(title="StrikeDesk API")
+app.include_router(market.router)
 
 # Frontend dev server (Vite) runs on a different port; production origin
 # added in Phase 4.
